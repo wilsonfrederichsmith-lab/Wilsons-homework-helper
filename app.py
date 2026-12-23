@@ -62,7 +62,6 @@ navy_theme = gr.themes.Base(
 
 app = gr.ChatInterface(
     fn=ask_tutor,
-    type="messages",
     additional_inputs=[
         gr.Dropdown(["Math", "Science", "History", "English", "General"], value="Math", label="1. Select Subject"),
         gr.Radio(["Step-by-Step Tutor", "Explain Like I'm 10", "Quiz Me (3 Questions)"], value="Step-by-Step Tutor", label="2. Select Study Mode")
