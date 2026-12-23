@@ -4,10 +4,7 @@ from groq import Groq
 
 client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 
-def ask_tutor(subject, mode, question):
-    if not question.strip():
-        return "Please enter a homework question or paste your study notes to begin."
-
+def ask_tutor(message, history, subject, mode):
     if mode == "Step-by-Step Tutor":
         style = "Explain clearly step-by-step without just giving the final answer right away."
     elif mode == "Explain Like I'm 10":
@@ -20,13 +17,20 @@ def ask_tutor(subject, mode, question):
         f"{style}"
     )
 
+    # 1. Start with the system rules
+    messages = [{"role": "system", "content": system_prompt}]
+
+    # 2. Add past messages from this conversation so the AI remembers context
+    for past_msg in history:
+        messages.append({"role": past_msg["role"], "content": past_msg["content"]})
+
+    # 3. Add the user's newest message at the end
+    messages.append({"role": "user", "content": message})
+
     try:
         response = client.chat.completions.create(
             model="openai/gpt-oss-120b",
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": question}
-            ]
+            messages=messages
         )
         return response.choices[0].message.content
     except Exception as e:
@@ -56,16 +60,15 @@ navy_theme = gr.themes.Base(
     block_border_width="1px",
 )
 
-app = gr.Interface(
+app = gr.ChatInterface(
     fn=ask_tutor,
-    inputs=[
+    type="messages",
+    additional_inputs=[
         gr.Dropdown(["Math", "Science", "History", "English", "General"], value="Math", label="1. Select Subject"),
-        gr.Radio(["Step-by-Step Tutor", "Explain Like I'm 10", "Quiz Me (3 Questions)"], value="Step-by-Step Tutor", label="2. Select Study Mode"),
-        gr.Textbox(lines=4, placeholder="Enter your homework question or paste study notes here...", label="3. Question or Notes")
+        gr.Radio(["Step-by-Step Tutor", "Explain Like I'm 10", "Quiz Me (3 Questions)"], value="Step-by-Step Tutor", label="2. Select Study Mode")
     ],
-    outputs=gr.Textbox(lines=12, label="Tutor's Response"),
     title="Wilson's Homework Helper",
-    description="Select your subject and study mode below for structured, step-by-step academic guidance.",
+    description="Select your subject and study mode below, then chat back and forth with your AI tutor.",
     theme=navy_theme
 )
 
