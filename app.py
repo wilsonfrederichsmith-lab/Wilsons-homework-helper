@@ -24,7 +24,7 @@ app = gr.Interface(
     fn=ask_tutor,
     inputs="text",
     outputs="text",
-    title="Wilson's Homework Helper!"
+    title="wilsonshomeworkhelper"
 )
 
 app.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 7860)))
