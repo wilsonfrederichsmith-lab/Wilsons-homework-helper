@@ -17,14 +17,11 @@ def ask_tutor(message, history, subject, mode):
         f"{style}"
     )
 
-    # 1. Start with the system rules
     messages = [{"role": "system", "content": system_prompt}]
 
-    # 2. Add past messages from this conversation so the AI remembers context
     for past_msg in history:
         messages.append({"role": past_msg["role"], "content": past_msg["content"]})
 
-    # 3. Add the user's newest message at the end
     messages.append({"role": "user", "content": message})
 
     try:
@@ -67,8 +64,11 @@ app = gr.ChatInterface(
         gr.Radio(["Step-by-Step Tutor", "Explain Like I'm 10", "Quiz Me (3 Questions)"], value="Step-by-Step Tutor", label="2. Select Study Mode")
     ],
     title="Wilson's Homework Helper",
-    description="Select your subject and study mode below, then chat back and forth with your AI tutor.",
-    theme=navy_theme
+    description="Select your subject and study mode below, then chat back and forth with your AI tutor."
 )
 
-app.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 7860)))
+app.launch(
+    theme=navy_theme,
+    server_name="0.0.0.0",
+    server_port=int(os.environ.get("PORT", 7860))
+)
